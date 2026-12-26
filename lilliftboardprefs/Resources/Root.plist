@@ -29,6 +29,10 @@
 		<dict>
 			<key>cell</key>
 			<string>PSSliderCell</string>
+			<key>cellClass</key>
+			<string>LLBSliderCell</string>
+			<key>height</key>
+			<real>68</real>
 			<key>default</key>
 			<real>30</real>
 			<key>defaults</key>
@@ -41,8 +45,6 @@
 			<real>0</real>
 			<key>max</key>
 			<real>50</real>
-			<key>showValue</key>
-			<true/>
 			<key>PostNotification</key>
 			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 		</dict>
@@ -52,7 +54,7 @@
 			<key>label</key>
 			<string>Dock Buttons</string>
 			<key>footerText</key>
-			<string>Buttons in the space below the keyboard created by the lift. They need a lift of at least 20 pt to fit. Long-press a button to open its popup.</string>
+			<string>Buttons in the space below the keyboard. On Home-button devices the lift creates that space, so they need a lift of at least 20 pt; with an iPhone X-style keyboard (e.g. GesturesXV) they use the system dock area instead. Long-press a button to open its popup.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -79,6 +81,10 @@
 		<dict>
 			<key>cell</key>
 			<string>PSSliderCell</string>
+			<key>cellClass</key>
+			<string>LLBSliderCell</string>
+			<key>height</key>
+			<real>68</real>
 			<key>default</key>
 			<real>56</real>
 			<key>defaults</key>
@@ -91,14 +97,16 @@
 			<real>20</real>
 			<key>max</key>
 			<real>60</real>
-			<key>showValue</key>
-			<true/>
 			<key>PostNotification</key>
 			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSSliderCell</string>
+			<key>cellClass</key>
+			<string>LLBSliderCell</string>
+			<key>height</key>
+			<real>68</real>
 			<key>default</key>
 			<real>0</real>
 			<key>defaults</key>
@@ -111,14 +119,16 @@
 			<real>0</real>
 			<key>max</key>
 			<real>24</real>
-			<key>showValue</key>
-			<true/>
 			<key>PostNotification</key>
 			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSSliderCell</string>
+			<key>cellClass</key>
+			<string>LLBSliderCell</string>
+			<key>height</key>
+			<real>68</real>
 			<key>defaults</key>
 			<string>com.satoshiinu.lilliftboard</string>
 			<key>key</key>
@@ -131,8 +141,6 @@
 			<real>0</real>
 			<key>max</key>
 			<real>40</real>
-			<key>showValue</key>
-			<true/>
 			<key>PostNotification</key>
 			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 		</dict>

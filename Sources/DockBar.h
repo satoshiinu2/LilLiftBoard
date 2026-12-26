@@ -2,6 +2,14 @@
 
 @interface LLBDockBar : UIView
 
+// Records the bottom padding the keyboard reports before this tweak's
+// own lift is applied. A non-zero value means the keyboard already has
+// a system dock area below the keys (an iPhone X-style layout, e.g.
+// provided by GesturesXV): the lift then stays out of the way and the
+// bar uses that dock area instead of the lifted strip.
++ (void)noteSystemBottomPadding:(CGFloat)padding;
++ (BOOL)systemDockActive;
+
 // Finds (or creates) the bar attached to the given UIKeyboardDockView and
 // brings it in sync with the current preferences and dock geometry.
 + (void)syncWithDockView:(UIView *)dockView;

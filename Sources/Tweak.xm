@@ -14,6 +14,12 @@
 
 + (UIEdgeInsets)deviceSpecificPaddingForInterfaceOrientation:(NSInteger)orientation inputMode:(id)mode {
     UIEdgeInsets padding = %orig;
+    if (orientation == UIInterfaceOrientationPortrait || orientation == UIInterfaceOrientationPortraitUpsideDown) {
+        // The value before our lift is applied: a non-zero bottom
+        // means the keyboard already has a system dock area (iPhone
+        // X-style layout), which changes where the bar may live.
+        [LLBDockBar noteSystemBottomPadding:padding.bottom];
+    }
     if (!LLBEnabled || LLBLiftAmount <= 0) {
         return padding;
     }
@@ -33,7 +39,10 @@
 
 - (CGRect)bounds {
     CGRect bounds = %orig;
-    if (LLBEnabled && LLBLiftAmount > 0) {
+    // Growing the dock only makes sense for the space the lift itself
+    // creates; a system dock area (iPhone X-style layout) already has
+    // the height its layout expects.
+    if (LLBEnabled && LLBLiftAmount > 0 && ![LLBDockBar systemDockActive]) {
         bounds.size.height += MIN(15.0, LLBLiftAmount);
     }
     return bounds;
@@ -98,14 +107,59 @@
 
 %end
 
+static void LLBInitHooks(void) {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        %init(LilLiftBoard);
+    });
+}
+
 %ctor {
     @autoreleasepool {
+        // The UIKit bundle filter also matches daemons that link
+        // UIKitCore (profiled, chronod, assistantd, searchd, ...).
+        // Running the constructor there - UIDevice, prefs, hook
+        // installation - deadlocks those daemons against the
+        // ElleKit injection thread during userspace reboot, and
+        // SpringBoard then hangs waiting on profiled and misses
+        // its backboardd checkin watchdog deadline. The keyboard
+        // only exists in apps, so do nothing outside a .app.
+        if (![[NSBundle mainBundle].bundlePath hasSuffix:@".app"]) {
+            return;
+        }
         if ([UIDevice currentDevice].userInterfaceIdiom != UIUserInterfaceIdiomPhone) {
             return;
         }
         LLBReloadPrefs();
         LLBStartObservingPrefs();
-        %init(LilLiftBoard);
+        // Delayed hook installation in SpringBoard only:
+        // SpringBoard has to check in with backboardd shortly
+        // after launch, and keyboard layout hooks firing
+        // throughout the launch layout storm can push it past
+        // that watchdog deadline on a 2 GB device. The keyboard
+        // is not used during the first seconds of SpringBoard,
+        // so install after launch has settled there; in regular
+        // apps the lift has to be ready immediately. The block
+        // runs on the main queue, so it also cannot fire while
+        // the main thread is still inside
+        // applicationDidFinishLaunching:.
+        if ([[NSBundle mainBundle].bundleIdentifier isEqualToString:@"com.apple.springboard"]) {
+            // Install 3 seconds after launch finishes, with a
+            // 20 second fallback. A plain fixed delay from load
+            // time is not enough: a heavy launch (tweak install,
+            // userspace reboot) can still be inside the checkin
+            // window when it fires.
+            [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidFinishLaunchingNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *note) {
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    LLBInitHooks();
+                });
+            }];
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(20.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                LLBInitHooks();
+            });
+        } else {
+            LLBInitHooks();
+        }
         // One more trigger for the window-hosted bar, in case the
         // keyboard window does not lay out again after it appears.
         [[NSNotificationCenter defaultCenter] addObserverForName:UIKeyboardDidShowNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *notification) {

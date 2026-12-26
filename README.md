@@ -87,6 +87,11 @@ distance (roughly one character per 10 pt, faster on long drags).
 The direction follows the drag, whichever button it started on.
 This can be turned off with the Drag to Move Cursor switch.
 
+With an iPhone X-style keyboard layout (a gesture tweak such as
+GesturesXV giving the keyboard its own dock area below the keys), the
+lift stays out of the way and the buttons use that system dock area
+instead, leaving the globe and dictation keys at its ends free.
+
 Changes are saved to the `dockButtons` / `dockButtonsCenter` /
 `dockButtonsRight` preferences and picked up by the tweak immediately
 (Darwin notification); they apply the next time the keyboard is laid
@@ -98,8 +103,8 @@ Settings; its contents are not saved.
 
 ## Packages
 
-- `packages/com.satoshiinu.lilliftboard_1.3.0_iphoneos-arm64.deb` — rootless (Dopamine / palera1n rootless, `/var/jb`)
-- `packages/com.satoshiinu.lilliftboard_1.3.0_iphoneos-arm.deb` — rootful (palera1n rootful etc.)
+- `packages/com.satoshiinu.lilliftboard_1.3.1_iphoneos-arm64.deb` — rootless (Dopamine / palera1n rootless, `/var/jb`)
+- `packages/com.satoshiinu.lilliftboard_1.3.1_iphoneos-arm.deb` — rootful (palera1n rootful etc.)
 
 Target: iOS 15–16, arm64. Depends on mobilesubstrate (ElleKit) and
 preferenceloader.

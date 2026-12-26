@@ -4,6 +4,8 @@
 #import "LLBActionCatalog.h"
 #import <objc/runtime.h>
 
+static CGFloat LLBSystemBottomPadding = 0.0;
+
 static const void *LLBDockBarKey = &LLBDockBarKey;
 static const void *LLBHostBarKey = &LLBHostBarKey;
 static const void *LLBWindowBarKey = &LLBWindowBarKey;
@@ -86,6 +88,14 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
         [self addGestureRecognizer:scrub];
     }
     return self;
+}
+
++ (void)noteSystemBottomPadding:(CGFloat)padding {
+    LLBSystemBottomPadding = padding;
+}
+
++ (BOOL)systemDockActive {
+    return LLBSystemBottomPadding > 0;
 }
 
 + (NSHashTable<LLBDockBar *> *)liveBars {
@@ -230,8 +240,12 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
     if (!dockView) {
         return;
     }
+    // With a system dock area (iPhone X-style layout) the space below
+    // the keys exists without any lift, so the lift minimum does not
+    // apply; the bar lives in the dock either way.
+    BOOL systemDock = [self.class systemDockActive];
     BOOL show = LLBEnabled && LLBDockButtonsEnabled && [self totalButtonCount] > 0
-        && LLBLiftAmount >= LLBMinimumLiftForButtons
+        && (systemDock || LLBLiftAmount >= LLBMinimumLiftForButtons)
         && dockView.bounds.size.height >= LLBMinimumDockHeight
         && [self isPortrait];
     if (!show) {
@@ -240,10 +254,20 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
         return;
     }
 
-    // On the target devices (Home-button iPhones) the globe and dictation
-    // keys live in the keyboard's bottom key row, not in the dock, so the
-    // whole dock width is free space: span it and let layoutButtons center.
-    CGRect frame = CGRectMake(0, 0, dockView.bounds.size.width, dockView.bounds.size.height);
+    CGRect frame;
+    if (systemDock) {
+        // The system dock keeps its own buttons (globe, dictation) in
+        // the squares at its left and right ends. Leave one dock height
+        // free on each side and put the bar in the middle.
+        CGFloat height = dockView.bounds.size.height;
+        frame = CGRectMake(height, 0, MAX(0.0, dockView.bounds.size.width - 2.0 * height), height);
+    } else {
+        // On the target devices (Home-button iPhones) the globe and
+        // dictation keys live in the keyboard's bottom key row, not in
+        // the dock, so the whole dock width is free space: span it and
+        // let layoutButtons center.
+        frame = CGRectMake(0, 0, dockView.bounds.size.width, dockView.bounds.size.height);
+    }
     if (!CGRectEqualToRect(self.frame, frame)) {
         self.frame = frame;
     }
@@ -277,7 +301,12 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
     if (!hostView) {
         return;
     }
+    // With a system dock area this fallback must stand down: the
+    // bottom LLBLiftAmount of the host is key area there, not the
+    // empty strip the lift leaves, so carving it out would put the
+    // buttons on top of the keys. The dock-hosted bar covers it.
     BOOL show = LLBEnabled && LLBDockButtonsEnabled && [self totalButtonCount] > 0
+        && ![self.class systemDockActive]
         && LLBLiftAmount >= LLBMinimumLiftForButtons
         && hostView.bounds.size.height > LLBLiftAmount
         && [self isPortrait]
