@@ -4,6 +4,10 @@ Raises the system keyboard on Home-button iPhones (iPhone 8 etc.) so the
 bottom key row no longer sits on the screen edge, where iPhone X style
 gesture tweaks (GesturesXV and similar) misread touches as a home swipe.
 
+| Before | After |
+| --- | --- |
+| ![Before](docs/before.jpg) | ![After](docs/after.jpg) |
+
 ## How it works
 
 Hooks `+[UIKeyboardImpl deviceSpecificPaddingForInterfaceOrientation:inputMode:]`
