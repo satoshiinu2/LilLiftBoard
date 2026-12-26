@@ -14,6 +14,12 @@
 
 + (UIEdgeInsets)deviceSpecificPaddingForInterfaceOrientation:(NSInteger)orientation inputMode:(id)mode {
     UIEdgeInsets padding = %orig;
+    if (orientation == UIInterfaceOrientationPortrait || orientation == UIInterfaceOrientationPortraitUpsideDown) {
+        // The value before our lift is applied: a non-zero bottom
+        // means the keyboard already has a system dock area (iPhone
+        // X-style layout), which changes where the bar may live.
+        [LLBDockBar noteSystemBottomPadding:padding.bottom];
+    }
     if (!LLBEnabled || LLBLiftAmount <= 0) {
         return padding;
     }
@@ -33,7 +39,10 @@
 
 - (CGRect)bounds {
     CGRect bounds = %orig;
-    if (LLBEnabled && LLBLiftAmount > 0) {
+    // Growing the dock only makes sense for the space the lift itself
+    // creates; a system dock area (iPhone X-style layout) already has
+    // the height its layout expects.
+    if (LLBEnabled && LLBLiftAmount > 0 && ![LLBDockBar systemDockActive]) {
         bounds.size.height += MIN(15.0, LLBLiftAmount);
     }
     return bounds;
