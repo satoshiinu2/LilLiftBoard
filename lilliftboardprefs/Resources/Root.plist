@@ -7,12 +7,14 @@
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>LilLiftBoard</string>
 			<key>footerText</key>
 			<string>Raises the keyboard so its bottom row stays clear of the home gesture area. Changes apply the next time the keyboard is shown; use Respring if an app keeps the old layout.</string>
+			<key>label</key>
+			<string>LilLiftBoard</string>
 		</dict>
 		<dict>
+			<key>PostNotification</key>
+			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>default</key>
@@ -23,40 +25,40 @@
 			<string>enabled</string>
 			<key>label</key>
 			<string>Enabled</string>
-			<key>PostNotification</key>
-			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 		</dict>
 		<dict>
+			<key>PostNotification</key>
+			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 			<key>cell</key>
 			<string>PSSliderCell</string>
 			<key>cellClass</key>
 			<string>LLBSliderCell</string>
-			<key>height</key>
-			<real>68</real>
 			<key>default</key>
-			<real>30</real>
+			<real>30.0</real>
 			<key>defaults</key>
 			<string>com.satoshiinu.lilliftboard</string>
+			<key>height</key>
+			<real>68.0</real>
 			<key>key</key>
 			<string>lift</string>
 			<key>label</key>
 			<string>Lift (pt)</string>
-			<key>min</key>
-			<real>0</real>
 			<key>max</key>
-			<real>50</real>
-			<key>PostNotification</key>
-			<string>com.satoshiinu.lilliftboard/prefschanged</string>
+			<real>50.0</real>
+			<key>min</key>
+			<real>0.0</real>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Dock Buttons</string>
 			<key>footerText</key>
 			<string>Buttons in the space below the keyboard. On Home-button devices the lift creates that space, so they need a lift of at least 20 pt; with an iPhone X-style keyboard (e.g. GesturesXV) they use the system dock area instead. Long-press a button to open its popup.</string>
+			<key>label</key>
+			<string>Dock Buttons</string>
 		</dict>
 		<dict>
+			<key>PostNotification</key>
+			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>default</key>
@@ -67,134 +69,140 @@
 			<string>dockButtonsEnabled</string>
 			<key>label</key>
 			<string>Dock Buttons</string>
-			<key>PostNotification</key>
-			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 		</dict>
 		<dict>
-			<key>cell</key>
-			<string>PSLinkCell</string>
 			<key>action</key>
 			<string>openDockButtons</string>
+			<key>cell</key>
+			<string>PSLinkCell</string>
 			<key>label</key>
 			<string>Buttons</string>
 		</dict>
 		<dict>
+			<key>PostNotification</key>
+			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 			<key>cell</key>
 			<string>PSSliderCell</string>
 			<key>cellClass</key>
 			<string>LLBSliderCell</string>
-			<key>height</key>
-			<real>68</real>
 			<key>default</key>
-			<real>56</real>
+			<real>56.0</real>
 			<key>defaults</key>
 			<string>com.satoshiinu.lilliftboard</string>
+			<key>height</key>
+			<real>68.0</real>
 			<key>key</key>
 			<string>dockButtonSize</string>
 			<key>label</key>
 			<string>Button Size (pt)</string>
-			<key>min</key>
-			<real>20</real>
 			<key>max</key>
-			<real>60</real>
-			<key>PostNotification</key>
-			<string>com.satoshiinu.lilliftboard/prefschanged</string>
+			<real>60.0</real>
+			<key>min</key>
+			<real>20.0</real>
 		</dict>
 		<dict>
+			<key>PostNotification</key>
+			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 			<key>cell</key>
 			<string>PSSliderCell</string>
 			<key>cellClass</key>
 			<string>LLBSliderCell</string>
-			<key>height</key>
-			<real>68</real>
 			<key>default</key>
-			<real>0</real>
+			<real>0.0</real>
 			<key>defaults</key>
 			<string>com.satoshiinu.lilliftboard</string>
+			<key>height</key>
+			<real>68.0</real>
 			<key>key</key>
 			<string>dockButtonSpacing</string>
 			<key>label</key>
 			<string>Button Spacing (pt)</string>
-			<key>min</key>
-			<real>0</real>
 			<key>max</key>
-			<real>24</real>
-			<key>PostNotification</key>
-			<string>com.satoshiinu.lilliftboard/prefschanged</string>
+			<real>24.0</real>
+			<key>min</key>
+			<real>0.0</real>
 		</dict>
 		<dict>
+			<key>PostNotification</key>
+			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 			<key>cell</key>
 			<string>PSSliderCell</string>
 			<key>cellClass</key>
 			<string>LLBSliderCell</string>
-			<key>height</key>
-			<real>68</real>
+			<key>default</key>
+			<real>20.0</real>
 			<key>defaults</key>
 			<string>com.satoshiinu.lilliftboard</string>
+			<key>height</key>
+			<real>68.0</real>
 			<key>key</key>
 			<string>dockBarMargin</string>
-			<key>default</key>
-			<real>20</real>
 			<key>label</key>
 			<string>Side Margin (pt)</string>
-			<key>min</key>
-			<real>0</real>
 			<key>max</key>
-			<real>40</real>
-			<key>PostNotification</key>
-			<string>com.satoshiinu.lilliftboard/prefschanged</string>
+			<real>40.0</real>
+			<key>min</key>
+			<real>0.0</real>
 		</dict>
 		<dict>
-			<key>cell</key>
-			<string>PSLinkCell</string>
 			<key>action</key>
 			<string>selectIconWeight</string>
+			<key>cell</key>
+			<string>PSLinkCell</string>
 			<key>get</key>
 			<string>iconWeightTitle:</string>
 			<key>label</key>
 			<string>Icon Weight</string>
 		</dict>
 		<dict>
+			<key>PostNotification</key>
+			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 			<key>cell</key>
 			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
 			<key>defaults</key>
 			<string>com.satoshiinu.lilliftboard</string>
 			<key>key</key>
 			<string>dockDragCursor</string>
-			<key>default</key>
-			<true/>
 			<key>label</key>
 			<string>Drag to Move Cursor</string>
-			<key>PostNotification</key>
-			<string>com.satoshiinu.lilliftboard/prefschanged</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Test</string>
 			<key>footerText</key>
 			<string>Scratch field for trying the dock buttons (copy, paste, cursor movement) without leaving Settings. The text is not saved.</string>
+			<key>label</key>
+			<string>Test</string>
 		</dict>
 		<dict>
 			<key>cellClass</key>
 			<string>LLBTestTextCell</string>
 			<key>height</key>
-			<real>106</real>
+			<real>106.0</real>
 		</dict>
 		<dict>
-			<key>cell</key>
-			<string>PSButtonCell</string>
 			<key>action</key>
 			<string>respring</string>
-			<key>label</key>
-			<string>Respring</string>
-		</dict>
-		<dict>
 			<key>cell</key>
 			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Respring (sbreload)</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>respringKillall</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Respring (killall SpringBoard)</string>
+		</dict>
+		<dict>
 			<key>action</key>
 			<string>openGitHub</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
 			<key>label</key>
 			<string>Source Code (GitHub)</string>
 		</dict>

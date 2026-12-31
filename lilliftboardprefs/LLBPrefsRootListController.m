@@ -78,4 +78,26 @@
     }
 }
 
+
+- (void)respringKillall {
+    // killall SpringBoard only: apps (and music) keep running,
+    // unlike sbreload which also restarts backboardd.
+    const char *candidates[] = {
+        "/var/jb/usr/bin/killall",
+        "/usr/bin/killall",
+        NULL
+    };
+    for (int i = 0; candidates[i] != NULL; i++) {
+        if (![[NSFileManager defaultManager] fileExistsAtPath:@(candidates[i])]) {
+            continue;
+        }
+        pid_t pid;
+        char *argv[] = { (char *)candidates[i], "SpringBoard", NULL };
+        extern char **environ;
+        if (posix_spawn(&pid, candidates[i], NULL, NULL, argv, environ) == 0) {
+            return;
+        }
+    }
+}
+
 @end
