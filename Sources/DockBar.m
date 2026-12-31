@@ -64,6 +64,13 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
 
 @interface LLBDockBar () <UIGestureRecognizerDelegate>
 @property (nonatomic) BOOL isHostBar;
+// The dock view this bar belongs to. The bar itself may live in the
+// dock view's superview instead (see syncInDockView), so refreshes
+// cannot recover the dock view from the bar's superview alone.
+@property (nonatomic, weak) UIView *dockView;
+// Whether this bar currently sits in a system dock strip between the
+// globe and dictation buttons, where width is scarce.
+@property (nonatomic) BOOL isSystemDockBar;
 @property (nonatomic) NSUInteger leftButtonCount;
 @property (nonatomic) NSUInteger centerButtonCount;
 @property (nonatomic, copy) NSString *syncSignature;
@@ -115,9 +122,9 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
     if (!bar) {
         bar = [[LLBDockBar alloc] initWithFrame:CGRectZero];
         objc_setAssociatedObject(dockView, LLBDockBarKey, bar, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        [dockView addSubview:bar];
         [[self liveBars] addObject:bar];
     }
+    bar.dockView = dockView;
     [bar syncInDockView:dockView];
 }
 
@@ -175,7 +182,7 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
         if (bar.isHostBar) {
             [bar syncInHostView:bar.superview];
         } else {
-            [bar syncInDockView:bar.superview];
+            [bar syncInDockView:bar.dockView ?: bar.superview];
         }
     }
 }
@@ -236,6 +243,54 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
     return LLBDockButtons.count + LLBDockButtonsCenter.count + LLBDockButtonsRight.count;
 }
 
+// The bar's frame in the dock view's coordinates. With a system dock
+// area the dock view spans the whole keyboard, not just the strip
+// below the keys, so its bounds height is not the strip height: the
+// strip is where the dock's own buttons (globe, dictation) sit, and
+// the bar goes between them. Without those buttons, fall back to the
+// reported bottom padding as the strip height.
+- (CGRect)dockBarFrameInDockView:(UIView *)dockView systemDock:(BOOL)systemDock {
+    CGSize size = dockView.bounds.size;
+    if (!systemDock) {
+        // On the target devices (Home-button iPhones) the globe and
+        // dictation keys live in the keyboard's bottom key row, not in
+        // the dock, so the whole dock width is free space: span it and
+        // let layoutButtons center.
+        return CGRectMake(0, 0, size.width, size.height);
+    }
+    CGFloat leftEdge = 0;
+    CGFloat rightEdge = size.width;
+    CGFloat stripTop = -1;
+    CGFloat stripHeight = 0;
+    for (UIView *subview in dockView.subviews) {
+        if (![NSStringFromClass(subview.class) containsString:@"DockItemButton"]) {
+            continue;
+        }
+        CGRect buttonFrame = subview.frame;
+        if (buttonFrame.size.height <= 0) {
+            continue;
+        }
+        stripTop = stripTop < 0 ? buttonFrame.origin.y : MIN(stripTop, buttonFrame.origin.y);
+        stripHeight = MAX(stripHeight, buttonFrame.size.height);
+        if (CGRectGetMidX(buttonFrame) < size.width / 2.0) {
+            leftEdge = MAX(leftEdge, CGRectGetMaxX(buttonFrame));
+        } else {
+            rightEdge = MIN(rightEdge, buttonFrame.origin.x);
+        }
+    }
+    if (stripHeight > 0 && rightEdge > leftEdge) {
+        // The dock buttons' frames are hit areas, much wider than
+        // their glyphs. Overlap that padding a little so the bar
+        // gets usable width; the glyphs stay clear and most of each
+        // hit area remains tappable.
+        CGFloat overlap = 16.0;
+        return CGRectMake(leftEdge - overlap, stripTop,
+            rightEdge - leftEdge + 2.0 * overlap, stripHeight);
+    }
+    CGFloat strip = MIN(MAX(LLBSystemBottomPadding, LLBMinimumDockHeight), size.height);
+    return CGRectMake(strip, size.height - strip, MAX(0.0, size.width - 2.0 * strip), strip);
+}
+
 - (void)syncInDockView:(UIView *)dockView {
     if (!dockView) {
         return;
@@ -244,9 +299,18 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
     // the keys exists without any lift, so the lift minimum does not
     // apply; the bar lives in the dock either way.
     BOOL systemDock = [self.class systemDockActive];
+    self.isSystemDockBar = systemDock;
+    CGRect frame = [self dockBarFrameInDockView:dockView systemDock:systemDock];
+    // A hidden dock view cannot show the bar: with a remote keyboard
+    // the local dock view is a hidden proxy while the real dock
+    // buttons render elsewhere. Host the bar next to it instead, at
+    // the same place, so it stays visible.
+    UIView *parent = dockView.hidden ? dockView.superview : dockView;
     BOOL show = LLBEnabled && LLBDockButtonsEnabled && [self totalButtonCount] > 0
         && (systemDock || LLBLiftAmount >= LLBMinimumLiftForButtons)
-        && dockView.bounds.size.height >= LLBMinimumDockHeight
+        && frame.size.height >= LLBMinimumDockHeight
+        && frame.size.width > 0
+        && parent != nil
         && [self isPortrait];
     if (!show) {
         self.hidden = YES;
@@ -254,25 +318,20 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
         return;
     }
 
-    CGRect frame;
-    if (systemDock) {
-        // The system dock keeps its own buttons (globe, dictation) in
-        // the squares at its left and right ends. Leave one dock height
-        // free on each side and put the bar in the middle.
-        CGFloat height = dockView.bounds.size.height;
-        frame = CGRectMake(height, 0, MAX(0.0, dockView.bounds.size.width - 2.0 * height), height);
-    } else {
-        // On the target devices (Home-button iPhones) the globe and
-        // dictation keys live in the keyboard's bottom key row, not in
-        // the dock, so the whole dock width is free space: span it and
-        // let layoutButtons center.
-        frame = CGRectMake(0, 0, dockView.bounds.size.width, dockView.bounds.size.height);
+    if (parent != dockView) {
+        frame = CGRectOffset(frame,
+            dockView.frame.origin.x - dockView.bounds.origin.x,
+            dockView.frame.origin.y - dockView.bounds.origin.y);
+    }
+    if (self.superview != parent) {
+        [self removeFromSuperview];
+        [parent addSubview:self];
     }
     if (!CGRectEqualToRect(self.frame, frame)) {
         self.frame = frame;
     }
     self.hidden = NO;
-    [dockView bringSubviewToFront:self];
+    [parent bringSubviewToFront:self];
     [self hideOtherHostBars];
 
     NSString *signature = [NSString stringWithFormat:@"%@|%@|%@|%@|%.1f|%.1f|%.1f|%ld", LLBDockButtons, LLBDockButtonsCenter, LLBDockButtonsRight, NSStringFromCGRect(frame), LLBDockButtonSize, LLBDockButtonSpacing, LLBDockBarMargin, (long)LLBDockSymbolWeightIndex];
@@ -440,7 +499,11 @@ static const CGFloat LLBScrubPointsPerCharacter = 10.0;
     // group is centered in the space between them; all are centered
     // vertically.
     CGFloat spacing = LLBDockButtonSpacing;
-    CGFloat margin = MIN(LLBDockBarMargin, self.bounds.size.width / 2.0);
+    // In a system dock strip the bar is already inset by the globe
+    // and dictation buttons, so the configured side margin would
+    // only shrink the buttons further.
+    CGFloat configuredMargin = self.isSystemDockBar ? MIN(LLBDockBarMargin, 4.0) : LLBDockBarMargin;
+    CGFloat margin = MIN(configuredMargin, self.bounds.size.width / 2.0);
     CGFloat availableWidth = self.bounds.size.width - 2.0 * margin;
     CGFloat side = MIN(LLBDockButtonSize, self.bounds.size.height);
     if (side * (CGFloat)count + spacing * (CGFloat)(count - 1) > availableWidth) {
