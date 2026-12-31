@@ -107,8 +107,8 @@ Settings; its contents are not saved.
 
 ## Packages
 
-- `packages/com.satoshiinu.lilliftboard_1.3.1_iphoneos-arm64.deb` — rootless (Dopamine / palera1n rootless, `/var/jb`)
-- `packages/com.satoshiinu.lilliftboard_1.3.1_iphoneos-arm.deb` — rootful (palera1n rootful etc.)
+- `packages/com.satoshiinu.lilliftboard_1.3.3_iphoneos-arm64.deb` — rootless (Dopamine / palera1n rootless, `/var/jb`)
+- `packages/com.satoshiinu.lilliftboard_1.3.3_iphoneos-arm.deb` — rootful (palera1n rootful etc.)
 
 Target: iOS 15–16, arm64. Depends on mobilesubstrate (ElleKit) and
 preferenceloader.
